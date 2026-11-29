@@ -1,0 +1,4 @@
+.env
+backups/
+docker-compose.override.yml
+tests/e2e/screenshots/

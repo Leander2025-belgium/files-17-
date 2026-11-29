@@ -1,0 +1,111 @@
+# Orbit 1.0 — Docker Compose
+# Everything is namespaced "orbit" (project, containers, network, volumes) so it never touches other services.
+name: orbit
+
+x-env: &orbit-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://${POSTGRES_USER:-orbit}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/${POSTGRES_DB:-orbit}?schema=public
+  ORBIT_SITE_URL: ${ORBIT_SITE_URL:-http://localhost:8095}
+  ORBIT_SESSION_SECRET: ${ORBIT_SESSION_SECRET:?set ORBIT_SESSION_SECRET in .env}
+  ORBIT_SECURE_COOKIES: ${ORBIT_SECURE_COOKIES:-}
+  ORBIT_TRUST_PROXY: ${ORBIT_TRUST_PROXY:-false}
+  ORBIT_PAYMENTS_PROVIDER: ${ORBIT_PAYMENTS_PROVIDER:-disabled}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  MOLLIE_API_KEY: ${MOLLIE_API_KEY:-}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_FROM: ${SMTP_FROM:-Orbit <no-reply@localhost>}
+  ORBIT_AI_PROVIDER: ${ORBIT_AI_PROVIDER:-demo}
+  OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.1:8b}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: orbit-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-orbit}
+      POSTGRES_USER: ${POSTGRES_USER:-orbit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - orbit_db:/var/lib/postgresql/data
+    networks: [orbit_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+
+  migrate:
+    build:
+      context: ./web
+      target: tools
+      args: { ORBIT_VERSION: "${ORBIT_VERSION:-1.0.0}" }
+    image: orbit-tools:${ORBIT_VERSION:-1.0.0}
+    container_name: orbit-migrate
+    command: ["sh", "-c", "npx --no-install prisma migrate deploy && node prisma/seed.mjs"]
+    environment: *orbit-env
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [orbit_net]
+    restart: "no"
+    logging: *logging
+
+  web:
+    build:
+      context: ./web
+      target: web
+      args: { ORBIT_VERSION: "${ORBIT_VERSION:-1.0.0}" }
+    image: orbit-web:${ORBIT_VERSION:-1.0.0}
+    container_name: orbit-web
+    restart: unless-stopped
+    init: true
+    environment: *orbit-env
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    ports:
+      - "${ORBIT_BIND:-0.0.0.0}:${ORBIT_PORT:-8095}:3000"
+    volumes:
+      - orbit_uploads:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [orbit_net]
+    logging: *logging
+
+  worker:
+    image: orbit-tools:${ORBIT_VERSION:-1.0.0}
+    pull_policy: never
+    container_name: orbit-worker
+    restart: unless-stopped
+    init: true
+    command: ["node", "worker/index.mjs"]
+    environment: *orbit-env
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    networks: [orbit_net]
+    logging: *logging
+
+networks:
+  orbit_net:
+    name: orbit_net
+
+volumes:
+  orbit_db:
+    name: orbit_db
+  orbit_uploads:
+    name: orbit_uploads

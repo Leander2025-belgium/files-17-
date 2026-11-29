@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Orbit product render">
+  <defs>
+    <linearGradient id="d1-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F5F7"/><stop offset="0.55" stop-color="#C9CDD3"/><stop offset="1" stop-color="#9DA3AC"/>
+    </linearGradient>
+    <linearGradient id="d1-topdark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A4F58"/><stop offset="0.6" stop-color="#262930"/><stop offset="1" stop-color="#15171B"/>
+    </linearGradient>
+    <linearGradient id="d1-right" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1B1D22"/>
+    </linearGradient>
+    <linearGradient id="d1-left" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#8C929B"/><stop offset="1" stop-color="#5D626B"/>
+    </linearGradient>
+    <linearGradient id="d1-leftdark" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#2A2D34"/><stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+    <linearGradient id="d1-sheen" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.62" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="d1-glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E7BFF" stop-opacity="0"/><stop offset="0.5" stop-color="#2E7BFF"/><stop offset="1" stop-color="#2E7BFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="d1-floor" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="d1-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2E7BFF" stop-opacity="0.35"/><stop offset="1" stop-color="#2E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="d1-screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07152E"/><stop offset="0.5" stop-color="#030812"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="d1-glare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.03"/><stop offset="0.36" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="d1-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="d1-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs><defs><clipPath id="d1-clip"><rect x="252" y="162" width="696" height="396"/></clipPath></defs><circle cx="600" cy="420" r="520" fill="url(#d1-halo)"/><ellipse cx="600" cy="745" rx="360" ry="57.6" fill="url(#d1-floor)" filter="url(#d1-blur)"/><path d="M574,570 L560,720 L640,720 L626,570 Z" fill="url(#d1-left)"/><ellipse cx="600" cy="726" rx="150" ry="16" fill="url(#d1-top)"/><rect x="240" y="150" width="720" height="420" rx="8" fill="#1B1D22" stroke="#3C414B" stroke-opacity="0.7" stroke-width="2"/>
+    <rect x="252" y="162" width="696" height="396" fill="url(#d1-screen)"/>
+    <g clip-path="url(#d1-clip)">
+      <ellipse cx="683.52" cy="391.67999999999995" rx="320.16" ry="79.2" fill="none" stroke="#2E7BFF" stroke-width="2.6769230769230767" transform="rotate(-16 683.52 391.67999999999995)"/>
+      <ellipse cx="683.52" cy="391.67999999999995" rx="320.16" ry="79.2" fill="none" stroke="#2E7BFF" stroke-width="17.4" opacity="0.25" filter="url(#d1-soft)" transform="rotate(-16 683.52 391.67999999999995)"/>
+      <ellipse cx="683.52" cy="391.67999999999995" rx="208.79999999999998" ry="47.519999999999996" fill="none" stroke="#7DB2FF" stroke-opacity="0.4" stroke-width="1.5" transform="rotate(-16 683.52 391.67999999999995)"/>
+      <circle cx="683.52" cy="391.67999999999995" r="43.56" fill="#0B1A33"/>
+      <circle cx="683.52" cy="391.67999999999995" r="43.56" fill="none" stroke="#C7CBD1" stroke-opacity="0.35" stroke-width="1.5"/>
+      <circle cx="384.24" cy="431.28" r="4.9714285714285715" fill="#7DB2FF"/>
+    </g>
+    <rect x="252" y="162" width="696" height="396" fill="url(#d1-glare)"/></svg>

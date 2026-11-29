@@ -1,0 +1,5 @@
+# /etc/cron.d/orbit-backup — daily Orbit back-up at 03:15 (keeps the last 14)
+# Install: sudo cp scripts/orbit-backup.cron /etc/cron.d/orbit-backup
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+15 3 * * * root ORBIT_BACKUP_KEEP=14 bash /srv/orbit/backup.sh >> /var/log/orbit-backup.log 2>&1

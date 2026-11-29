@@ -1,0 +1,16 @@
+# /etc/cloudflared/config.yml — Cloudflare Tunnel for Orbit
+# Prerequisites: install with "Cloudflare Tunnel or reverse proxy? → ja" (ORBIT_BIND=127.0.0.1, ORBIT_TRUST_PROXY=true)
+#   cloudflared tunnel login
+#   cloudflared tunnel create orbit
+#   cloudflared tunnel route dns orbit orbit.example.com
+#   sudo cloudflared service install && sudo systemctl enable --now cloudflared
+tunnel: orbit
+credentials-file: /root/.cloudflared/REPLACE-WITH-TUNNEL-ID.json
+
+ingress:
+  - hostname: orbit.example.com
+    service: http://127.0.0.1:8095
+    originRequest:
+      connectTimeout: 10s
+      noTLSVerify: false
+  - service: http_status:404

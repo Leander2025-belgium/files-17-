@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Orbit product render">
+  <defs>
+    <linearGradient id="hp-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F5F7"/><stop offset="0.55" stop-color="#C9CDD3"/><stop offset="1" stop-color="#9DA3AC"/>
+    </linearGradient>
+    <linearGradient id="hp-topdark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4A4F58"/><stop offset="0.6" stop-color="#262930"/><stop offset="1" stop-color="#15171B"/>
+    </linearGradient>
+    <linearGradient id="hp-right" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3A3E46"/><stop offset="1" stop-color="#1B1D22"/>
+    </linearGradient>
+    <linearGradient id="hp-left" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#8C929B"/><stop offset="1" stop-color="#5D626B"/>
+    </linearGradient>
+    <linearGradient id="hp-leftdark" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#2A2D34"/><stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+    <linearGradient id="hp-sheen" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.55"/><stop offset="0.62" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hp-glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E7BFF" stop-opacity="0"/><stop offset="0.5" stop-color="#2E7BFF"/><stop offset="1" stop-color="#2E7BFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="hp-floor" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hp-halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2E7BFF" stop-opacity="0.35"/><stop offset="1" stop-color="#2E7BFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hp-screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07152E"/><stop offset="0.5" stop-color="#030812"/><stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="hp-glare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.14"/><stop offset="0.35" stop-color="#fff" stop-opacity="0.03"/><stop offset="0.36" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="hp-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="hp-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs><circle cx="600" cy="470" r="440" fill="url(#hp-halo)"/><ellipse cx="600" cy="735" rx="400" ry="64" fill="url(#hp-floor)" filter="url(#hp-blur)"/><polygon points="354.2,435.0 683.3,625.0 683.3,765.0 354.2,575.0" fill="url(#hp-left)"/><polygon points="683.3,625.0 969.1,460.0 969.1,600.0 683.3,765.0" fill="url(#hp-right)"/><polygon points="640.0,270.0 969.1,460.0 683.3,625.0 354.2,435.0" fill="url(#hp-top)"/><polygon points="640.0,270.0 969.1,460.0 683.3,625.0 354.2,435.0" fill="url(#hp-sheen)" opacity="0.7"/><polyline points="354.2,435.0 683.3,625.0 969.1,460.0" fill="none" stroke="#fff" stroke-opacity="0.85" stroke-width="2"/><line x1="683.301270189222" y1="625" x2="683.301270189222" y2="765" stroke="#fff" stroke-opacity="0.18" stroke-width="1.5"/><g transform="translate(661.6506350946111,447.5) scale(1,0.5) rotate(0)"><ellipse rx="54" ry="22.68" fill="none" stroke="#16181C" stroke-opacity="0.55" stroke-width="3" transform="rotate(-18)"/><circle r="14.040000000000001" fill="#16181C" fill-opacity="0.6"/></g><line x1="403.57506476684824" y1="578.3" x2="633.937822173509" y2="711.3" stroke="#2E7BFF" stroke-width="3" stroke-linecap="round"/><line x1="403.57506476684824" y1="578.3" x2="633.937822173509" y2="711.3" stroke="#2E7BFF" stroke-width="12" stroke-linecap="round" opacity="0.35" filter="url(#hp-soft)"/><polygon points="734.7,644.3 750.5,635.2 750.5,666.0 734.7,675.1" fill="#08090B" stroke="#5A5F68" stroke-width="1"/><polygon points="756.2,631.9 771.9,622.9 771.9,653.6 756.2,662.7" fill="#08090B" stroke="#5A5F68" stroke-width="1"/><polygon points="803.3,611.7 819.1,602.6 819.1,619.4 803.3,628.5" fill="#08090B" stroke="#5A5F68" stroke-width="1"/><polygon points="824.8,599.3 840.5,590.3 840.5,607.0 824.8,616.1" fill="#08090B" stroke="#5A5F68" stroke-width="1"/><polygon points="846.2,587.0 861.9,577.9 861.9,594.7 846.2,603.8" fill="#08090B" stroke="#5A5F68" stroke-width="1"/></svg>
