@@ -9,8 +9,12 @@ function json(data, init = {}) {
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  const lat = Number(url.searchParams.get("lat"));
-  const lon = Number(url.searchParams.get("lon"));
+  const coordinate = key => {
+    const value = url.searchParams.get(key)?.trim();
+    return value ? Number(value) : NaN;
+  };
+  const lat = coordinate("lat");
+  const lon = coordinate("lon");
 
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return json({ success: false, error: "invalid_coordinates" }, { status: 400 });
