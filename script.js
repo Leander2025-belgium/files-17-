@@ -10053,6 +10053,7 @@ function rememberRadarLayer(layerId){
   try{ localStorage.setItem('weerscoop:radarLayerV2', normalizeRadarLayerId(layerId)); }catch(e){}
 }
 async function activateRadarScreen(){
+  wireRadarQuickLayers();
   if(state.radar.activating) return;
   state.radar.activating=true;
   try{
@@ -12313,6 +12314,7 @@ async function switchLayer(layerId){
   const xweatherId = l === 'precip' ? 'radar' : l;
 
   // XWeather MapsGL is de primaire bron.
+  if(l === 'dwd-radar' && state.xweather.controller) teardownXweather();
   const ready = l !== 'dwd-radar' && (state.xweather.ready || await initXweatherMap(true));
 
   if(ready){

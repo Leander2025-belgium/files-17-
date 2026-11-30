@@ -1,4 +1,4 @@
-const CACHE_VERSION = "wheaterflow-v20261130-offline-shell";
+const CACHE_VERSION = "wheaterflow-v20261130-dwd-radar";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const STATIC_ASSETS = [
   "./",
