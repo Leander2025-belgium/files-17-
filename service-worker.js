@@ -1,4 +1,4 @@
-const CACHE_VERSION = "wheaterflow-v20261130-dwd-radar";
+const CACHE_VERSION = "wheaterflow-v20261130-offline-privacy";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const STATIC_ASSETS = [
   "./",
@@ -207,20 +207,24 @@ self.addEventListener("fetch", event => {
   }
 
   const navigation = request.mode === "navigate";
+  const appRoute = ["/", "/tv", "/index.html"].includes(url.pathname);
+  const cacheable = !url.search && (isStaticShellAsset(url) || appRoute);
   if (url.origin === self.location.origin && (navigation || isStaticShellAsset(url) && /\.(?:html|css|js)$/.test(url.pathname))) {
     event.respondWith((async () => {
       const cache = await caches.open(APP_CACHE);
       try {
         const response = await fetch(request);
-        if (response.ok) {
+        if (cacheable && response.ok && !response.redirected) {
           await cache.put(request, response.clone()).catch(() => {});
         }
         return response;
       } catch {
-        const cached = await cache.match(request, { ignoreSearch: !navigation });
+        const cached = isStaticShellAsset(url) && !navigation
+          ? await cache.match(url.pathname)
+          : cacheable && await cache.match(request);
         if (cached) return cached;
         if (navigation) {
-          const fallback = await cache.match("./index.html") || await cache.match("./offline.html");
+          const fallback = appRoute ? await cache.match("./index.html") : await cache.match("./offline.html");
           if (fallback) return fallback;
         }
         return Response.error();
@@ -228,6 +232,8 @@ self.addEventListener("fetch", event => {
     })());
     return;
   }
+
+  if (!cacheable) return;
 
   event.respondWith(
     caches.match(request).then(cached => {
