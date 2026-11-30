@@ -7,13 +7,14 @@
   const rainLevel = value => { const n = amount(value); return n === null ? null : n < 0.1 ? 0 : n < 1 ? 1 : n < 3 ? 2 : 3; };
   const rainNames = ['Droog','Lichte regen','Matige regen','Zware regen'];
   const esc = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const fmt = (value, digits = 0) => num(value) === null ? '—' : Number(value).toLocaleString('nl-BE', {minimumFractionDigits:digits,maximumFractionDigits:digits});
+  const translate = label => window.WF_I18N?.t(label) || label;
+  const fmt = (value, digits = 0) => num(value) === null ? '—' : Number(value).toLocaleString(window.WF_I18N?.locale() || 'nl-BE', {minimumFractionDigits:digits,maximumFractionDigits:digits});
   const metric = (value, suffix, digits = 0) => num(value) === null ? '—' : `${fmt(value,digits)}${suffix}`;
   const fullTime = time => {
     const match = String(time).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
     return match ? `${match[3]}/${match[2]} · ${match[4]}:${match[5]}` : String(time);
   };
-  const hourLabel = time => { const match = String(time).match(/T(\d{2}):(\d{2})/); return match ? `${match[1]}u` : String(time); };
+  const hourLabel = time => { const match = String(time).match(/T(\d{2}):(\d{2})/); return match ? `${match[1]}:${match[2]}` : String(time); };
   function rows(hourly, start = 0, daily = {}) {
     return (hourly?.time || []).slice(start, start+24).map((time,n) => {
       const i = start+n;
@@ -142,14 +143,14 @@
       const tooltip=canvas.parentElement.querySelector('.wf-chart-tooltip');
       if(missing){const notice=document.createElement('span');notice.className='wf-chart-no-data';notice.textContent='Geen gegevens beschikbaar';canvas.parentElement.append(notice);}
       const axes={
-        x:{grid:{color:'rgba(235,247,255,.10)'},border:{color:'rgba(235,247,255,.24)'},ticks:{color:'#d6e7f5',maxTicksLimit:6,maxRotation:0,autoSkip:true,font:{size:11},callback:(_,i)=>i===0?'Nu':hourLabel(data[i]?.time)}},
+        x:{grid:{color:'rgba(235,247,255,.10)'},border:{color:'rgba(235,247,255,.24)'},ticks:{color:'#d6e7f5',maxTicksLimit:6,maxRotation:0,autoSkip:true,font:{size:11},callback:(_,i)=>i===0?translate('Nu'):hourLabel(data[i]?.time)}},
         y:{beginAtZero:id!=='temp',min:id==='uv'?0:undefined,suggestedMax:id==='uv'?2:undefined,grid:{color:'rgba(235,247,255,.13)'},border:{color:'rgba(235,247,255,.24)'},ticks:{color:'#d6e7f5',maxTicksLimit:5,font:{size:11},callback:value=>id==='temp'?`${value}°`:value<0?'':value}}
       };
       if(id==='rain'){
         const pops=data.map(row=>row.pop).filter(value=>value!==null);
         const ceiling=Math.min(100,Math.max(20,Math.ceil(Math.max(0,...pops)/20)*20));
-        axes.y.min=0;axes.y.max=ceiling;axes.y.ticks.stepSize=ceiling/4;axes.y.title={display:true,text:'Kans (%)',color:'#d6e7f5',align:'start',font:{size:10}};
-        axes.intensity={position:'right',min:0,max:3,grid:{drawOnChartArea:false},border:{color:'rgba(235,247,255,.24)'},ticks:{stepSize:1,color:'#d6e7f5',font:{size:10},callback:v=>['Droog','Licht','Matig','Zwaar'][v]||''},title:{display:true,text:'Intensiteit',color:'#d6e7f5',font:{size:10}}};
+        axes.y.min=0;axes.y.max=ceiling;axes.y.ticks.stepSize=ceiling/4;axes.y.title={display:true,text:translate('Kans')+' (%)',color:'#d6e7f5',align:'start',font:{size:10}};
+        axes.intensity={position:'right',min:0,max:3,grid:{drawOnChartArea:false},border:{color:'rgba(235,247,255,.24)'},ticks:{stepSize:1,color:'#d6e7f5',font:{size:10},callback:v=>translate(['Droog','Licht','Matig','Zwaar'][v]||'')},title:{display:true,text:translate('Intensiteit'),color:'#d6e7f5',font:{size:10}}};
       }
       const chart=new window.Chart(canvas,{data:{labels:data.map(row=>hourLabel(row.time)),datasets},plugins:[markerPlugin],options:{responsive:true,maintainAspectRatio:false,animation:false,events:[],layout:{padding:{top:5,bottom:3}},plugins:{legend:{display:false},tooltip:{enabled:false}},scales:axes}});
       chart.$wfId=id;charts.push(chart);

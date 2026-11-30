@@ -1221,6 +1221,12 @@
 
   const FINAL_T = {
     fr:{
+      "DWD-neerslagradar": "Radar de précipitations du DWD",
+      "Gemeten neerslag om de vijf minuten · Deutscher Wetterdienst (RADOLAN-RY). Buiten het meetgebied ontbreken gegevens.": "Précipitations mesurées toutes les cinq minutes par le Deutscher Wetterdienst (RADOLAN-RY). Aucune donnée en dehors de la zone de couverture.",
+      "Infrarood-satellietbeelden van EUMETSAT Meteosat.": "Images satellite infrarouges de Meteosat (EUMETSAT).",
+      "Bliksemgebieden per vijf minuten · EUMETSAT Meteosat.": "Zones de foudre par intervalles de cinq minutes · EUMETSAT Meteosat.",
+      "Grafieken komende 24 uur": "Graphiques des prochaines 24 heures",
+      "Tik, sleep of wijs aan om de exacte waarden te zien.": "Touchez, faites glisser ou survolez le graphique pour voir les valeurs exactes.",
       'De korte-termijn neerslagdata is te oud of ontbreekt.':'Les données de précipitations à court terme sont trop anciennes ou manquantes.',
       'Nowcast verouderd':'Nowcast obsolète',
       'De regen houdt voorlopig aan; binnen de beschikbare nowcast is nog geen betrouwbaar droog moment zichtbaar.':'La pluie se poursuit pour l’instant ; aucun moment sec fiable n’est encore visible dans le nowcast disponible.',
@@ -1228,6 +1234,12 @@
       'Interactieve weerkaart':'Carte météo interactive','Weersecties':'Sections météo','Meer weerdata':'Plus de données météo','Zonnetraject':'Trajectoire du soleil','Vertrekpunt en bestemming omwisselen':'Inverser le départ et la destination'
     },
     de:{
+      "DWD-neerslagradar": "DWD-Niederschlagsradar",
+      "Gemeten neerslag om de vijf minuten · Deutscher Wetterdienst (RADOLAN-RY). Buiten het meetgebied ontbreken gegevens.": "Niederschlagsmessung alle fünf Minuten vom Deutschen Wetterdienst (RADOLAN-RY). Außerhalb des Messgebiets liegen keine Daten vor.",
+      "Infrarood-satellietbeelden van EUMETSAT Meteosat.": "Infrarot-Satellitenbilder von Meteosat (EUMETSAT).",
+      "Bliksemgebieden per vijf minuten · EUMETSAT Meteosat.": "Blitzgebiete in Fünf-Minuten-Intervallen · EUMETSAT Meteosat.",
+      "Grafieken komende 24 uur": "Diagramme für die nächsten 24 Stunden",
+      "Tik, sleep of wijs aan om de exacte waarden te zien.": "Tippe, ziehe oder bewege den Mauszeiger über das Diagramm, um genaue Werte zu sehen.",
       'De korte-termijn neerslagdata is te oud of ontbreekt.':'Die kurzfristigen Niederschlagsdaten sind zu alt oder fehlen.',
       'Nowcast verouderd':'Nowcast veraltet',
       'De regen houdt voorlopig aan; binnen de beschikbare nowcast is nog geen betrouwbaar droog moment zichtbaar.':'Der Regen hält vorerst an; im verfügbaren Nowcast ist noch kein verlässlicher trockener Zeitraum erkennbar.',
@@ -1235,6 +1247,12 @@
       'Interactieve weerkaart':'Interaktive Wetterkarte','Weersecties':'Wetterbereiche','Meer weerdata':'Mehr Wetterdaten','Zonnetraject':'Sonnenbahn','Vertrekpunt en bestemming omwisselen':'Start und Ziel tauschen'
     },
     en:{
+      "DWD-neerslagradar": "DWD precipitation radar",
+      "Gemeten neerslag om de vijf minuten · Deutscher Wetterdienst (RADOLAN-RY). Buiten het meetgebied ontbreken gegevens.": "Precipitation measured every five minutes by Deutscher Wetterdienst (RADOLAN-RY). No data outside the coverage area.",
+      "Infrarood-satellietbeelden van EUMETSAT Meteosat.": "Infrared imagery from EUMETSAT Meteosat.",
+      "Bliksemgebieden per vijf minuten · EUMETSAT Meteosat.": "Lightning areas at five-minute intervals · EUMETSAT Meteosat.",
+      "Grafieken komende 24 uur": "Charts for the next 24 hours",
+      "Tik, sleep of wijs aan om de exacte waarden te zien.": "Tap, drag or hover to see exact values.",
       'De korte-termijn neerslagdata is te oud of ontbreekt.':'The short-term precipitation data is too old or missing.',
       'Nowcast verouderd':'Nowcast outdated',
       'De regen houdt voorlopig aan; binnen de beschikbare nowcast is nog geen betrouwbaar droog moment zichtbaar.':'Rain will continue for now; no reliable dry window is visible in the available nowcast yet.',
