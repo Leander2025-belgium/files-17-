@@ -14656,7 +14656,7 @@ body .tabbar .tabbtn:focus-visible{
   width:clamp(30px,2.6vw,44px);
   height:clamp(30px,2.6vw,44px);
   flex:0 0 auto;
-  background:url("./assets/tv/radar.png?v=20261004-tv-icons-v2") center/contain no-repeat;
+  background:url("./assets/Tv/radar.png?v=20261004-tv-icons-v2") center/contain no-repeat;
   filter:drop-shadow(0 0 7px rgba(28,205,255,.24));
 }
 /* Planning icons are overlays so hourly/daily card sizes are unchanged. */
@@ -14677,8 +14677,8 @@ body .tabbar .tabbtn:focus-visible{
   opacity:.92;
   filter:drop-shadow(0 0 6px rgba(28,205,255,.22));
 }
-#tvscreen .tv-hourly::after{background-image:url("assets/tv/hourly.png");}
-#tvscreen .tv-daily::after{background-image:url("assets/tv/seven_day.png");}
+#tvscreen .tv-hourly::after{background-image:url("assets/Tv/hourly.png");}
+#tvscreen .tv-daily::after{background-image:url("assets/Tv/seven_day.png");}
 
 
 /* ---------- Wheaterflow Live Webcam ---------- */

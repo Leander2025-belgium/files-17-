@@ -1,4 +1,4 @@
-const CACHE_VERSION = "wheaterflow-v20261028-radar-isolated-frames-v2";
+const CACHE_VERSION = "wheaterflow-v20261130-offline-shell";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const STATIC_ASSETS = [
   "./",
@@ -146,16 +146,15 @@ const PRECACHE_ASSETS = STATIC_ASSETS.filter(asset => !asset.startsWith('./asset
 const STATIC_PATHS = new Set(STATIC_ASSETS.map(asset => new URL(asset, self.location.href).pathname));
 
 self.addEventListener("install", event => {
-  self.skipWaiting();
   event.waitUntil(
-    caches.open(APP_CACHE).then(cache => cache.addAll(PRECACHE_ASSETS).catch(() => undefined))
+    caches.open(APP_CACHE).then(cache => cache.addAll(PRECACHE_ASSETS))
   );
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(key => !key.startsWith(CACHE_VERSION)).map(key => caches.delete(key)))
+      Promise.all(keys.filter(key => key.startsWith("wheaterflow-") && key !== APP_CACHE).map(key => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
@@ -207,14 +206,26 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (request.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith(".css") || url.pathname.endsWith(".js")) {
-    event.respondWith(
-      fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(APP_CACHE).then(cache => cache.put(request, copy));
+  const navigation = request.mode === "navigate";
+  if (url.origin === self.location.origin && (navigation || isStaticShellAsset(url) && /\.(?:html|css|js)$/.test(url.pathname))) {
+    event.respondWith((async () => {
+      const cache = await caches.open(APP_CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          await cache.put(request, response.clone()).catch(() => {});
+        }
         return response;
-      }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html") || caches.match("./offline.html")))
-    );
+      } catch {
+        const cached = await cache.match(request, { ignoreSearch: !navigation });
+        if (cached) return cached;
+        if (navigation) {
+          const fallback = await cache.match("./index.html") || await cache.match("./offline.html");
+          if (fallback) return fallback;
+        }
+        return Response.error();
+      }
+    })());
     return;
   }
 

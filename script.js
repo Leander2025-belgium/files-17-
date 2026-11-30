@@ -11012,7 +11012,7 @@ function createRadarAnimator(map){
     if(pendingLayer){ pendingLayer.off(); remove(pendingLayer); pendingLayer = null; }
   };
   return {
-    showFrame(url, opacity, fallbackUrl=''){
+    showFrame(url, opacity, fallbackUrl='', wmsOptions=null){
       const id = ++generation;
       requestedOpacity = opacity;
       clearPending();
@@ -11025,11 +11025,14 @@ function createRadarAnimator(map){
         if(id !== generation) return;
         clearPending();
         hadTileError = false;
-        const layer = L.tileLayer(tileUrl, {
+        const options = {
           opacity:0, maxZoom:14, maxNativeZoom:7,
           pane:'radarPane', className:'radar-tile-layer', crossOrigin:true,
           keepBuffer:1, updateWhenIdle:false, updateWhenZooming:false
-        });
+        };
+        const layer = wmsOptions
+          ? L.tileLayer.wms(tileUrl, { ...options, ...wmsOptions })
+          : L.tileLayer(tileUrl, options);
         pendingLayer = layer;
         const failed = () => {
           if(id !== generation || pendingLayer !== layer) return;
@@ -11916,7 +11919,8 @@ async function fetchRainviewerMeta(force=false){
 function rainviewerRadarFrames(meta){
   const past = (meta?.radar && meta.radar.past) || [];
   const nowcast = (meta?.radar && meta.radar.nowcast) || [];
-  const cutoff = (Date.now()/1000) - 2 * 60 * 60;
+  const latestTime = Number(past.at(-1)?.time);
+  const cutoff = latestTime - 2 * 60 * 60;
   const recentPast = past.filter(f=>f.time >= cutoff);
   const all = recentPast.concat(nowcast.map(f=>({...f, isNowcast:true})));
   const latestObservedTime = recentPast.length ? recentPast[recentPast.length - 1].time : null;
@@ -11948,6 +11952,33 @@ function updateRadarLocationUi(){
   if($('#xweatherEtaLine')) $('#xweatherEtaLine').textContent = eta;
   if(state.radar.frames?.length || state.xweather.ready) state.dataStatus.radar.lastSuccess=Date.now();
 }
+const SATELLITE_WMS = 'https://view.eumetsat.int/geoserver/mtg_fd/wms';
+let satelliteFrames = [];
+
+async function fetchSatelliteFrames(){
+  const response = await fetch(SATELLITE_WMS + '?service=WMS&request=GetCapabilities&version=1.3.0', {
+    signal: AbortSignal.timeout(8000)
+  });
+  if(!response.ok) throw new Error(`EUMETSAT WMS HTTP ${response.status}`);
+  const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
+  const layer = [...xml.getElementsByTagNameNS('*', 'Layer')].find(node =>
+    [...node.children].some(child => child.localName === 'Name' && child.textContent === 'ir105_hrfi')
+  );
+  const dimension = [...(layer?.children || [])].find(node =>
+    node.localName === 'Dimension' && node.getAttribute('name') === 'time'
+  );
+  const latest = Date.parse(dimension?.getAttribute('default'));
+  const interval = 10 * 60 * 1000;
+  const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+  if(!Number.isFinite(latest) || latest < cutoff || latest > Date.now() + interval){
+    throw new Error('Geen recente EUMETSAT-opname');
+  }
+  return Array.from({ length: 13 }, (_, i) => ({
+    time: (latest - (12 - i) * interval) / 1000,
+    source: 'eumetsat'
+  }));
+}
+
 async function loadRadarFrames(keepFrame=false){
   updateRadarLocationUi();
   if(state.radar.layer === 'precip'){
@@ -11968,14 +11999,14 @@ async function loadRadarFrames(keepFrame=false){
     buildFrameList(keepFrame);
     return;
   }
+  if(state.radar.layer !== 'satellite') return;
   try{
-    rainviewerMeta = await fetchRainviewerMeta();
-    buildFrameList(keepFrame);
-  }catch(e){
-    console.error('Satellietframes konden niet laden',e);
-    $('#timeline').innerHTML='';
-    toast('Kaartdata kon niet geladen worden');
+    satelliteFrames = await fetchSatelliteFrames();
+  }catch(error){
+    console.warn('EUMETSAT-satellietframes konden niet laden', error);
+    satelliteFrames = satelliteFrames.filter(frame => isFreshRadarFrame(frame));
   }
+  if(state.radar.layer === 'satellite') buildFrameList(keepFrame);
 }
 function latestRainviewerObservedFrame(meta){
   const past = (meta?.radar && meta.radar.past) || [];
@@ -12103,17 +12134,11 @@ function currentFrameSet(){
     }
 
     const rainviewer = rainviewerRadarFrames(rainviewerMeta);
-    let observed = rainviewer.filter(frame=>!frame.isNowcast);
+    const observed = rainviewer.filter(frame=>!frame.isNowcast);
     const latestObserved = observed[observed.length-1] || null;
 
     if(!isFreshRadarFrame(latestObserved)){
       return smart;
-    }
-
-    if(state.radar.duration === 1){
-      // Live radar: ongeveer één uur gemeten historie + maximaal twee uur vooruit.
-      const cutoff = Date.now()/1000 - 60*60;
-      observed = observed.filter(frame=>Number(frame.time)>=cutoff);
     }
 
     if(!smart.length){
@@ -12128,18 +12153,7 @@ function currentFrameSet(){
     return observed.concat(future);
   }
 
-  if(!rainviewerMeta) return [];
-  if(state.radar.layer === 'satellite'){
-    return (rainviewerMeta.satellite && rainviewerMeta.satellite.infrared) || [];
-  }
-  const past = (rainviewerMeta.radar && rainviewerMeta.radar.past) || [];
-  const nowcast = (rainviewerMeta.radar && rainviewerMeta.radar.nowcast) || [];
-  let all = past.concat(nowcast.map(f=>({...f,isNowcast:true})));
-  if(state.radar.duration === 1){
-    const cutoff = Date.now()/1000 - 60*60;
-    all = past.filter(f=>f.time>=cutoff).concat(nowcast.map(f=>({...f,isNowcast:true})));
-  }
-  return all;
+  return state.radar.layer === 'satellite' ? satelliteFrames : [];
 }
 function buildFrameList(keepFrame=false){
   const previousTime = state.radar.frames[state.radar.index]?.time;
@@ -12191,6 +12205,7 @@ function setFrame(i){
 
   let url='';
   let fallbackUrl='';
+  let wmsOptions=null;
   if(state.radar.layer==='precip'){
     if(f.source==='wheaterflow-smart'){
       url=wfSmartRadarTileUrl(f);
@@ -12207,12 +12222,16 @@ function setFrame(i){
     }
   }else{
     clearOpenMeteoRadarLayer();
-    if(!rainviewerMeta) return;
-    url=`${rainviewerMeta.host}${f.path}/256/{z}/{x}/{y}/0/0_0.png?rv=${f.time}-${Date.now()}`;
+    url=SATELLITE_WMS;
+    wmsOptions={
+      layers:'ir105_hrfi', format:'image/png', transparent:true,
+      time:new Date(f.time * 1000).toISOString(),
+      attribution:'© EUMETSAT'
+    };
   }
 
   if(!state.radar.animator) state.radar.animator=createRadarAnimator(state.map);
-  state.radar.animator.showFrame(url,state.radar.opacity,fallbackUrl);
+  state.radar.animator.showFrame(url,state.radar.opacity,fallbackUrl,wmsOptions);
 
   const d=new Date(f.time*1000);
   let label='';
@@ -12300,7 +12319,11 @@ async function switchLayer(layerId){
   clearOpenMeteoRadarLayer();
 
   if(state.radar.layer === 'precip') startLegacyRadar();
-  else await loadRadarFrames();
+  else {
+    const note = $('.radar-note');
+    if(note) note.textContent = 'Infrarood-satellietbeelden van EUMETSAT Meteosat.';
+    await loadRadarFrames();
+  }
 }
 const SCHEMES = [
   {v:4, l:'Helder'}, {v:2, l:'Universeel'}, {v:8, l:'Intens'}, {v:3, l:'Origineel'}, {v:6, l:'Zwart-wit'}
@@ -12313,7 +12336,7 @@ $('#chipScheme').addEventListener('click', ()=>{
   if(state.radar.layer==='precip') setFrame(state.radar.index);
 });
 
-/* ----- tijdsduur: 1 uur = live animatie, 6/12/24 uur = uurlijkse neerslagprognose ----- */
+/* ----- tijdsduur: live animatie, 6/12/24 uur = uurlijkse neerslagprognose ----- */
 $$('#durationRow button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
     $$('#durationRow button').forEach(b=>b.classList.remove('active'));
@@ -12572,20 +12595,6 @@ function tickClock(){
 }
 
 
-const WF_TV_ICON_BASE = '/assets/tv/';
-const WF_TV_ICON_VERSION = '20261004-tv-assets-v3';
-const WF_TV_ICONS = Object.freeze({
-  radar:'radar.png',
-  radio:'radio.png',
-  wind:'wind.png',
-  pressure:'pressure.png',
-  humidity:'humidity.png',
-  rainTiming:'rain_timing.png',
-  tide:'tide.png',
-  warnings:'warnings.png',
-  hourly:'hourly.png',
-  sevenDay:'seven_day.png'
-});
 function tvFeatureSvg(name){
   const cls = `tv-feature-svg tv-feature-svg-${name}`;
   const stroke = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -12616,7 +12625,6 @@ function tvFeatureSvg(name){
 }
 
 function tvFeatureIcon(name, alt=''){
-  if(!WF_TV_ICONS[name]) return '';
   return `<span class="tv-feature-icon tv-feature-icon-${name}" role="img" aria-label="${esc(alt)}">${tvFeatureSvg(name)}</span>`;
 }
 
@@ -12769,7 +12777,6 @@ function renderTV(){
       tvMarineCard(),
       tvAlertCard()
     ].filter(Boolean).join('');
-    wireTvFeatureIconFallbacks($('#tvDetails'));
   }catch(error){
     console.warn('TV details render faalde:', error);
     $('#tvDetails').innerHTML = [
@@ -12780,7 +12787,6 @@ function renderTV(){
       tvMarineCard(),
       tvMetricCard('gauge','Weermelding','Code groen','','warnings')
     ].join('');
-    wireTvFeatureIconFallbacks($('#tvDetails'));
   }
 
   // Uur- en dagverwachting afzonderlijk renderen: één fout mag nooit beide vakken leeg maken.
