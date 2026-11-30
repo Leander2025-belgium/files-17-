@@ -16,9 +16,27 @@ p{margin:0;max-width:320px;color:rgba(235,244,255,.72);line-height:1.45;}
 </head>
 <body>
 <main class="offline">
-  <img src="./icons/icon-192.png" alt="Wheaterflow">
+  <img src="/icons/icon-192.png" alt="Wheaterflow">
   <h1>Wheaterflow is offline</h1>
-  <p>Controleer je internetverbinding. Zodra je opnieuw online bent, haalt Wheaterflow automatisch het laatste weer op.</p>
+  <p>Controleer je internetverbinding. Probeer het opnieuw zodra je weer online bent.</p>
+  <a href="" style="color:white;padding:12px">Opnieuw proberen</a>
 </main>
+<script>
+const messages = {
+  nl: ["Wheaterflow is offline", "Controleer je internetverbinding. Probeer het opnieuw zodra je weer online bent.", "Opnieuw proberen"],
+  fr: ["Wheaterflow est hors ligne", "Vérifiez votre connexion Internet, puis réessayez.", "Réessayer"],
+  de: ["Wheaterflow ist offline", "Prüfe deine Internetverbindung und versuche es erneut.", "Erneut versuchen"],
+  en: ["Wheaterflow is offline", "Check your internet connection and try again.", "Try again"]
+};
+let lang = navigator.language.slice(0, 2);
+try { lang = localStorage.getItem("wheaterflow:language") || lang; } catch (error) {}
+if (!Object.prototype.hasOwnProperty.call(messages, lang)) lang = "nl";
+document.documentElement.lang = lang;
+const [title, description, action] = messages[lang];
+document.title = document.querySelector("h1").textContent = title;
+document.querySelector("p").textContent = description;
+document.querySelector("a").textContent = action;
+window.addEventListener("online", () => location.reload(), { once: true });
+</script>
 </body>
 </html>
