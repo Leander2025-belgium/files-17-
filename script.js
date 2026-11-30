@@ -12541,8 +12541,26 @@ const tv = {
   forecastTimer:null
 };
 
+let tvWakeLock = null;
+let tvWakePending = false;
+
+async function keepTvScreenAwake(){
+  if(!tv.active || document.hidden || !navigator.wakeLock || tvWakePending || (tvWakeLock && !tvWakeLock.released)) return;
+  tvWakePending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if(tv.active && !document.hidden) tvWakeLock = lock;
+    else await lock.release();
+  } catch(error) {
+    // The operating system may decline the request in power-saving mode.
+  } finally {
+    tvWakePending = false;
+  }
+}
+
 async function enterTV(options={}){
   tv.active = true;
+  keepTvScreenAwake();
   document.getElementById('tvscreen').classList.add('active');
   const externalReceiver = Boolean(options.fromCast || options.fromPairing);
   document.body.classList.toggle('tv-cast-receiver', Boolean(options.fromCast));
@@ -12570,6 +12588,8 @@ async function enterTV(options={}){
 function exitTV(){
   if(state.cast.receiver || state.tvPairing.receiver) return;
   tv.active = false;
+  if(tvWakeLock) tvWakeLock.release().catch(()=>{});
+  tvWakeLock = null;
   document.getElementById('tvscreen').classList.remove('active');
   document.body.classList.remove('tv-cast-receiver');
   document.body.classList.remove('tv-pairing-receiver');
@@ -12592,6 +12612,7 @@ window.addEventListener('popstate', ()=>{
 });
 document.addEventListener('visibilitychange', ()=>{
   if(!document.hidden && tv.active){
+    keepTvScreenAwake();
     if(tv.xweatherReady) refreshTvXweatherRadar();
     else refreshTvRadarFrame();
   }
