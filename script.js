@@ -10075,6 +10075,8 @@ async function activateRadarScreen(){
       state.radar.layer=!state.radar.initialized ? 'precip' : (target==='satellite'?'satellite':'precip');
       syncRadarLayerUi(state.radar.layer);
       await refreshRadarSource();
+    }else if(eumetsatLayers[target]){
+      await switchLayer(target);
     }else if(WHEATERFLOW_MAP_LAYER_IDS.has(target)){
       await setRadarWheaterflowMapLayer(target);
     }else{
@@ -10084,7 +10086,7 @@ async function activateRadarScreen(){
     }
 
     state.radar.initialized=true;
-    rememberRadarLayer(normalizeRadarLayerId(state.xweather.ready && state.xweather.activeLayer ? state.xweather.activeLayer.id : state.radar.layer));
+    rememberRadarLayer(normalizeRadarLayerId(!state.xweather.fallback && state.xweather.ready && state.xweather.activeLayer ? state.xweather.activeLayer.id : state.radar.layer));
     updateRadarLocationUi();
     refreshRadarLayout();
   }catch(error){
@@ -10163,7 +10165,7 @@ function initMapIfNeeded(){
       setRadarWheaterflowMapLayer(state.radar.layer).catch(error=>console.warn('Wheaterflow Maps verversen faalde:',error));
       return;
     }
-    if(state.xweather.ready && state.xweather.controller && state.xweather.activeLayer?.id !== 'radar'){
+    if(!state.xweather.fallback && state.xweather.ready && state.xweather.controller && state.xweather.activeLayer?.id !== 'radar'){
       try{
         state.xweather.controller.setRefreshInterval?.(5, true);
         state.xweather.controller.refresh?.();
@@ -10426,7 +10428,7 @@ function wireRadarQuickLayers(){
     button.dataset.radarWired='1';
     button.addEventListener('click',async()=>{
       const normalized=normalizeRadarLayerId(layer);
-      if(normalized==='precip' || normalized==='satellite'){
+      if(normalized==='precip' || normalized==='satellite' || normalized==='lightning-strikes-icons'){
         await switchLayer(normalized);
         return;
       }
@@ -11150,7 +11152,7 @@ async function refreshRadarSource(){
   const note = $('.radar-note');
   if(note) note.textContent = state.radar.layer === 'precip'
     ? 'Buienradar actief · actuele RainViewer-frames met automatische Wheaterflow fallback.'
-    : 'Satellietlaag actief.';
+    : eumetsatLayers[state.radar.layer]?.description || '';
   state.dataStatus.radar.lastSuccess=Date.now();
   state.dataStatus.radar.error=null;
   return true;
@@ -11952,29 +11954,39 @@ function updateRadarLocationUi(){
   if($('#xweatherEtaLine')) $('#xweatherEtaLine').textContent = eta;
   if(state.radar.frames?.length || state.xweather.ready) state.dataStatus.radar.lastSuccess=Date.now();
 }
-const SATELLITE_WMS = 'https://view.eumetsat.int/geoserver/mtg_fd/wms';
-let satelliteFrames = [];
+const EUMETSAT_WMS = 'https://view.eumetsat.int/geoserver/mtg_fd/wms';
+const eumetsatLayers = {
+  satellite: {
+    name: 'ir105_hrfi', step: 10, count: 13,
+    description: 'Infrarood-satellietbeelden van EUMETSAT Meteosat.'
+  },
+  'lightning-strikes-icons': {
+    name: 'li_afa', step: 5, count: 13,
+    description: 'Bliksemgebieden per vijf minuten · EUMETSAT Meteosat.'
+  }
+};
+const eumetsatFrames = new Map();
 
-async function fetchSatelliteFrames(){
-  const response = await fetch(SATELLITE_WMS + '?service=WMS&request=GetCapabilities&version=1.3.0', {
+async function fetchEumetsatFrames(layer){
+  const response = await fetch(EUMETSAT_WMS + '?service=WMS&request=GetCapabilities&version=1.3.0', {
     signal: AbortSignal.timeout(8000)
   });
   if(!response.ok) throw new Error(`EUMETSAT WMS HTTP ${response.status}`);
   const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
-  const layer = [...xml.getElementsByTagNameNS('*', 'Layer')].find(node =>
-    [...node.children].some(child => child.localName === 'Name' && child.textContent === 'ir105_hrfi')
+  const layerNode = [...xml.getElementsByTagNameNS('*', 'Layer')].find(node =>
+    [...node.children].some(child => child.localName === 'Name' && child.textContent === layer.name)
   );
-  const dimension = [...(layer?.children || [])].find(node =>
+  const dimension = [...(layerNode?.children || [])].find(node =>
     node.localName === 'Dimension' && node.getAttribute('name') === 'time'
   );
   const latest = Date.parse(dimension?.getAttribute('default'));
-  const interval = 10 * 60 * 1000;
+  const interval = layer.step * 60 * 1000;
   const cutoff = Date.now() - 2 * 60 * 60 * 1000;
   if(!Number.isFinite(latest) || latest < cutoff || latest > Date.now() + interval){
     throw new Error('Geen recente EUMETSAT-opname');
   }
-  return Array.from({ length: 13 }, (_, i) => ({
-    time: (latest - (12 - i) * interval) / 1000,
+  return Array.from({ length: layer.count }, (_, i) => ({
+    time: (latest - (layer.count - 1 - i) * interval) / 1000,
     source: 'eumetsat'
   }));
 }
@@ -11999,14 +12011,16 @@ async function loadRadarFrames(keepFrame=false){
     buildFrameList(keepFrame);
     return;
   }
-  if(state.radar.layer !== 'satellite') return;
+  const layerId = state.radar.layer;
+  const layer = eumetsatLayers[layerId];
+  if(!layer) return;
   try{
-    satelliteFrames = await fetchSatelliteFrames();
+    eumetsatFrames.set(layerId, await fetchEumetsatFrames(layer));
   }catch(error){
-    console.warn('EUMETSAT-satellietframes konden niet laden', error);
-    satelliteFrames = satelliteFrames.filter(frame => isFreshRadarFrame(frame));
+    console.warn('EUMETSAT-frames konden niet laden', error);
+    eumetsatFrames.set(layerId, (eumetsatFrames.get(layerId) || []).filter(isFreshRadarFrame));
   }
-  if(state.radar.layer === 'satellite') buildFrameList(keepFrame);
+  if(state.radar.layer === layerId) buildFrameList(keepFrame);
 }
 function latestRainviewerObservedFrame(meta){
   const past = (meta?.radar && meta.radar.past) || [];
@@ -12153,7 +12167,7 @@ function currentFrameSet(){
     return observed.concat(future);
   }
 
-  return state.radar.layer === 'satellite' ? satelliteFrames : [];
+  return eumetsatFrames.get(state.radar.layer) || [];
 }
 function buildFrameList(keepFrame=false){
   const previousTime = state.radar.frames[state.radar.index]?.time;
@@ -12222,9 +12236,11 @@ function setFrame(i){
     }
   }else{
     clearOpenMeteoRadarLayer();
-    url=SATELLITE_WMS;
+    const layer=eumetsatLayers[state.radar.layer];
+    if(!layer) return;
+    url=EUMETSAT_WMS;
     wmsOptions={
-      layers:'ir105_hrfi', format:'image/png', transparent:true,
+      layers:layer.name, format:'image/png', transparent:true,
       time:new Date(f.time * 1000).toISOString(),
       attribution:'© EUMETSAT'
     };
@@ -12307,7 +12323,7 @@ async function switchLayer(layerId){
   state.xweather.fallback = true;
   $('#liveRadarPanel')?.classList.remove('hide');
 
-  state.radar.layer = l === 'satellite' ? 'satellite' : 'precip';
+  state.radar.layer = eumetsatLayers[l] ? l : 'precip';
   syncRadarLayerUi(state.radar.layer);
   rememberRadarLayer(state.radar.layer);
 
@@ -12320,8 +12336,10 @@ async function switchLayer(layerId){
 
   if(state.radar.layer === 'precip') startLegacyRadar();
   else {
+    $('#xweatherPanel')?.classList.add('hide');
+    $('#xweatherLayerBar')?.classList.add('hide');
     const note = $('.radar-note');
-    if(note) note.textContent = 'Infrarood-satellietbeelden van EUMETSAT Meteosat.';
+    if(note) note.textContent = eumetsatLayers[state.radar.layer].description;
     await loadRadarFrames();
   }
 }
