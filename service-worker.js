@@ -1,4 +1,4 @@
-const CACHE_VERSION = "wheaterflow-v20261130-offline-privacy";
+const CACHE_VERSION = "wheaterflow-v20261130-offline-recovery";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const STATIC_ASSETS = [
   "./",
@@ -225,6 +225,9 @@ self.addEventListener("fetch", event => {
         if (cached) return cached;
         if (navigation) {
           const fallback = appRoute ? await cache.match("./index.html") : await cache.match("./offline.html");
+          if (fallback && fallback.redirected) {
+            return new Response(fallback.body, { status: fallback.status, headers: fallback.headers });
+          }
           if (fallback) return fallback;
         }
         return Response.error();
