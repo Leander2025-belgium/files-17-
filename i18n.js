@@ -1262,6 +1262,64 @@
   };
   for(const lang of ['fr','de','en']) Object.assign(T[lang], FINAL_T[lang] || {});
 
+  const pageCopy = [
+    ["Weer Oostende", "Météo à Ostende", "Wetter in Ostende", "Ostend weather"],
+    ["Weer Brugge", "Météo à Bruges", "Wetter in Brügge", "Bruges weather"],
+    ["Weer Brussel", "Météo à Bruxelles", "Wetter in Brüssel", "Brussels weather"],
+    ["Weer Oostende vandaag", "Météo à Ostende aujourd’hui", "Wetter heute in Ostende", "Weather in Ostend today"],
+    ["Weer Brussel vandaag", "Météo à Bruxelles aujourd’hui", "Wetter heute in Brüssel", "Weather in Brussels today"],
+    ["Weer Brugge vandaag", "Météo à Bruges aujourd’hui", "Wetter heute in Brügge", "Weather in Bruges today"],
+    ["Regenradar België", "Radar de pluie en Belgique", "Regenradar für Belgien", "Belgian rain radar"],
+    ["Weerwaarschuwingen België", "Alertes météo en Belgique", "Wetterwarnungen für Belgien", "Belgian weather warnings"],
+    ["Kustweer aan de Belgische kust", "Météo sur la côte belge", "Wetter an der belgischen Küste", "Weather on the Belgian coast"],
+    ["Bekijk snel het actuele weer voor Oostende en ga vanuit deze pagina rechtstreeks naar Wheaterflow voor live weerinformatie, radar en verwachtingen.", "Consultez la météo actuelle à Ostende et ouvrez Wheaterflow pour voir le radar et les prévisions.", "Hier findest du das aktuelle Wetter in Ostende. Öffne Wheaterflow für Radar und Vorhersagen.", "Check the current weather in Ostend and open Wheaterflow for live conditions, radar and forecasts."],
+    ["Bekijk het weer voor Brussel en open Wheaterflow voor de actuele weersituatie, regenradar en verwachtingen.", "Consultez la météo à Bruxelles et ouvrez Wheaterflow pour les conditions actuelles, le radar et les prévisions.", "Öffne Wheaterflow für das aktuelle Wetter, den Regenradar und die Vorhersage für Brüssel.", "Open Wheaterflow for current conditions, rain radar and forecasts for Brussels."],
+    ["Volg het weer in Brugge met Wheaterflow. Open de live app voor actuele omstandigheden, neerslag en de weersverwachting.", "Suivez la météo à Bruges avec Wheaterflow. Ouvrez l’application pour les conditions actuelles, les précipitations et les prévisions.", "Verfolge das Wetter in Brügge. Öffne Wheaterflow für aktuelle Messwerte, Niederschlag und Vorhersagen.", "Follow the weather in Bruges. Open Wheaterflow for current conditions, rainfall and forecasts."],
+    ["Van Oostende tot de rest van de Belgische kust: gebruik Wheaterflow om actuele omstandigheden, wind, regen en verwachtingen te bekijken.", "D’Ostende à la côte belge, consultez les conditions actuelles, le vent, la pluie et les prévisions.", "Von Ostende entlang der belgischen Küste findest du aktuelle Messwerte, Wind, Regen und Vorhersagen.", "From Ostend along the Belgian coast, check current conditions, wind, rain and forecasts."],
+    ["Wil je weten waar het regent of wanneer een bui in de buurt komt? Open de Wheaterflow-radar voor actuele neerslag boven België.", "Où pleut-il et quand arrive la prochaine averse ? Ouvrez le radar pour suivre les précipitations en Belgique.", "Wo regnet es gerade und wann kommt der nächste Schauer? Öffne den Radar für den aktuellen Niederschlag in Belgien.", "Where is it raining and when will the next shower arrive? Open the radar to track rain across Belgium."],
+    ["Wheaterflow bundelt actuele weerinformatie zodat je sneller ziet wanneer het weer extra aandacht verdient. Open de app voor de nieuwste waarschuwingen en lokale omstandigheden.", "Wheaterflow rassemble les données météo actuelles. Ouvrez l’application pour consulter les dernières alertes et les conditions locales.", "Wheaterflow bündelt aktuelle Wetterdaten. Öffne die App für aktuelle Warnungen und die Lage vor Ort.", "Wheaterflow brings together current weather information. Open the app for the latest warnings and local conditions."],
+    ["Wheaterflow is gemaakt voor snelle, overzichtelijke weerinformatie op mobiel, desktop en tv.", "Retrouvez la météo en un coup d’œil sur mobile, ordinateur et téléviseur.", "Aktuelle Wetterinformationen auf einen Blick auf Handy, Computer und Fernseher.", "See weather at a glance on your phone, desktop or TV."],
+    ["Open Wheaterflow →", "Ouvrir Wheaterflow →", "Wheaterflow öffnen →", "Open Wheaterflow →"],
+    ["© 2026 Wheaterflow · België", "© 2026 Wheaterflow · Belgique", "© 2026 Wheaterflow · Belgien", "© 2026 Wheaterflow · Belgium"],
+    ["Over Wheaterflow", "À propos de Wheaterflow", "Über Wheaterflow", "About Wheaterflow"],
+    ["Wheaterflow is een Belgisch weerplatform voor actuele weersinformatie, lokale weersverwachtingen, regenradar en weerwaarschuwingen.", "Wheaterflow est une plateforme belge qui propose les conditions actuelles, des prévisions locales, un radar de pluie et des alertes météo.", "Wheaterflow ist eine belgische Plattform für aktuelles Wetter, lokale Vorhersagen, Regenradar und Wetterwarnungen.", "Wheaterflow is a Belgian platform for current weather, local forecasts, rain radar and weather warnings."],
+    ["Het platform is ontwikkeld met als doel weersinformatie snel, overzichtelijk en toegankelijk te maken op smartphone, computer en televisie.", "La plateforme facilite l’accès à une météo claire sur smartphone, ordinateur et téléviseur.", "Die Plattform macht Wetterinformationen auf Smartphone, Computer und Fernseher schnell zugänglich.", "The platform makes weather information easy to find and read on phones, computers and TVs."],
+    ["Wat biedt Wheaterflow?", "Que propose Wheaterflow ?", "Was bietet Wheaterflow?", "What does Wheaterflow offer?"],
+    ["Live weerinformatie", "Météo en direct", "Aktuelles Wetter", "Live weather"],
+    ["Lokale weersverwachtingen", "Prévisions locales", "Lokale Wettervorhersagen", "Local forecasts"],
+    ["Regenradar voor België", "Radar de pluie pour la Belgique", "Regenradar für Belgien", "Rain radar for Belgium"],
+    ["Wheaterflow in België", "Wheaterflow en Belgique", "Wheaterflow in Belgien", "Wheaterflow in Belgium"],
+    ["Wheaterflow richt zich in het bijzonder op België en biedt lokale weerpagina's voor verschillende Belgische steden en regio's.", "Wheaterflow se concentre sur la Belgique et propose des pages météo pour plusieurs villes et régions belges.", "Wheaterflow konzentriert sich auf Belgien und bietet lokale Wetterseiten für belgische Städte und Regionen.", "Wheaterflow focuses on Belgium, with local weather pages for Belgian cities and regions."],
+    ["Officiële website:", "Site officiel :", "Offizielle Website:", "Official website:"],
+    ["Admin aanmelden", "Connexion administrateur", "Administratoranmeldung", "Administrator sign-in"],
+    ["Voer je wachtwoord in", "Saisissez votre mot de passe", "Gib dein Passwort ein", "Enter your password"],
+    ["Waar gaat de reis naartoe?", "Où allez-vous ?", "Wohin geht die Reise?", "Where are you going?"],
+    ["Plan een echte route en ontdek het verwachte weer op het moment dat je passeert.", "Planifiez votre trajet et consultez la météo prévue à votre passage.", "Plane deine Route und sieh das Wetter zur voraussichtlichen Durchfahrtszeit.", "Plan a route and see the expected weather as you pass each point."],
+    ["⇅ Wissel om", "⇅ Inverser", "⇅ Tauschen", "⇅ Swap"],
+    ["Vertrekdatum en -tijd", "Date et heure de départ", "Abfahrtsdatum und Uhrzeit", "Departure date and time"],
+    ["↗ Bereken mijn route", "↗ Calculer mon itinéraire", "↗ Route berechnen", "↗ Calculate my route"],
+    ["Vul je route in om te starten.", "Saisissez votre trajet pour commencer.", "Gib zum Start deine Route ein.", "Enter your route to get started."],
+    ["Weer op je route", "Météo sur votre trajet", "Wetter auf deiner Route", "Weather along your route"],
+    ["Route-instructies", "Instructions de navigation", "Wegbeschreibung", "Directions"],
+    ["Het weer draag je", "Emportez la météo", "Das Wetter", "Take the weather"],
+    ["gewoon met je mee.", "partout avec vous.", "immer dabei.", "with you."],
+    ["Wheaterflow Shop is in opbouw", "La boutique Wheaterflow est en préparation", "Der Wheaterflow-Shop entsteht", "The Wheaterflow shop is under construction"],
+    ["Meer uit elk", "Profitez de chaque", "Mehr aus jedem", "More from every"],
+    ["weermoment.", "moment météo.", "Wettermoment.", "weather moment."],
+    ["Schrijf je in", "Préinscrivez-vous", "Jetzt vormerken", "Join the waiting list"],
+    ["Schrijf je in voor de eerste versie van", "Préinscrivez-vous pour la première version de", "Melde dich für die erste Version an von", "Sign up for the first version of"],
+    [". Je account blijft gratis totdat Pro officieel wordt geactiveerd.", ". Votre compte reste gratuit jusqu’au lancement officiel de Pro.", ". Dein Konto bleibt bis zum offiziellen Start von Pro kostenlos.", ". Your account stays free until Pro officially launches."],
+    ["Dit is een voorinschrijving. Er wordt nu niets aangerekend en er start nog geen betaald abonnement.", "Cette préinscription est gratuite. Aucun abonnement payant ne démarre.", "Die Vormerkung ist kostenlos. Es beginnt kein kostenpflichtiges Abo.", "This is a free registration of interest. No paid subscription starts."],
+    ["KLAAR OM TE STARTEN", "PRÊT À DÉMARRER", "STARTBEREIT", "READY TO START"],
+    ["Klaar om te starten", "Prêt à démarrer", "Startbereit", "Ready to start"],
+    ["Weerdata laden…", "Chargement des données météo…", "Wetterdaten werden geladen…", "Loading weather data…"],
+    ["Live weer, radar en waarschuwingen samengebracht in één zender.", "Météo en direct, radar et alertes sur une seule station.", "Aktuelles Wetter, Radar und Warnungen auf einem Sender.", "Live weather, radar and warnings on one station."]
+  ];
+  for(const [source,fr,de,en] of pageCopy){
+    Object.assign(T.fr,{[source]:fr});
+    Object.assign(T.de,{[source]:de});
+    Object.assign(T.en,{[source]:en});
+  }
   const textState = new WeakMap();
   const attrState = new WeakMap();
   let mutating = false;
@@ -1384,8 +1442,9 @@
     });
   }
 
+  const initialPageTitle = document.title;
   function translateMeta(){
-    const titleSource = 'Wheaterflow – live weer, radar en verwachtingen';
+    const titleSource = initialPageTitle;
     document.title = translateString(titleSource);
     const descriptions = document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]');
     descriptions.forEach(meta => {
