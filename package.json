@@ -6,7 +6,7 @@
   "description": "Live weer, radar en weerwaarschuwingen",
   "scripts": {
     "build": "npm test && node scripts/build.mjs",
-    "test": "node --check script.js && node --check service-worker.js && node --check tvPairingService.js && node --check server/rain-eta-service.mjs && node --check weather-charts.js && node --check performance.js && node --check functions/api/alerts.js && node --check functions/api/admin-login.js && node --check functions/api/metar.js && node --check functions/api/xweather-config.js && node --check functions/api/xweather-conditions.js && node --test tests/rain-eta.test.js tests/weather-charts.test.js",
+    "test": "node --check script.js && node --check service-worker.js && node --check tvPairingService.js && node --check server/rain-eta-service.mjs && node --check weather-charts.js && node --check performance.js && node --check functions/api/alerts.js && node --check functions/api/admin-login.js && node --check functions/api/metar.js && node --check functions/api/xweather-config.js && node --check functions/api/xweather-conditions.js && node --test tests/rain-eta.test.js tests/weather-charts.test.js tests/visitor-ui.test.js",
     "generate-vapid": "web-push generate-vapid-keys",
     "tv-pairing-server": "node server/tv-pairing-server.js"
   },

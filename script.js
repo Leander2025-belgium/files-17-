@@ -12,14 +12,7 @@ const CURRENT_CONDITIONS_TTL_MS = 2 * 60 * 1000;
 const CURRENT_CONDITIONS_MAX_AGE_MS = 8 * 60 * 1000;
 const FUNCTION_BASE = WHEATERFLOW_API_BASE + '/';
 const PUSH_FUNCTION_BASE = FUNCTION_BASE;
-const ONBOARDING_STORAGE_KEY = 'wheaterflow:onboarding:v1';
 let onboardingPendingProfile = false;
-function isFirstRunOnboarding(){
-  try{ return localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'done'; }catch(e){ return false; }
-}
-function completeFirstRunOnboarding(){
-  try{ localStorage.setItem(ONBOARDING_STORAGE_KEY, 'done'); }catch(e){}
-}
 const XWEATHER_SDK_VERSION = '1.9.3';
 const XWEATHER_SDK_BASE = `https://cdn.jsdelivr.net/npm/@xweather/mapsgl@${XWEATHER_SDK_VERSION}/dist/`;
 const ASTRO_EVENTS_URL = 'assets/data/astro-events.json';
@@ -2372,6 +2365,17 @@ function startLiveLocationTracking(){
   }
 }
 
+async function resumePreviouslyEnabledLocation(){
+  const initial = canonicalLocation();
+  if(initial.status !== 'gps' || state.cast.receiver || state.tvPairing.receiver) return;
+  const permission = await navigator.permissions?.query({name:'geolocation'});
+  const current = canonicalLocation();
+  if(permission?.state !== 'granted' || current.status !== 'gps' ||
+     current.version !== initial.version || state.cast.receiver || state.tvPairing.receiver) return;
+  updateCanonicalLocationStatus('gps', {persist:false, source:'startup-gps-resume'});
+  startLiveLocationTracking();
+}
+
 async function refreshLiveLocationAfterResume(){
   if(!liveLocationModeActive()) return;
   const p = await getBrowserLocation({fresh:true});
@@ -3172,7 +3176,7 @@ async function renderWeatherWithoutForecast(forecastError){
   const condition = data.condition?.id && data.condition.id !== 'unavailable' ? data.condition.label : 'Actuele stationsmetingen';
   const note = isStation ? 'De waarden zijn afkomstig van nabijgelegen stations en kunnen afwijken van jouw exacte locatie. KMI-metingen kunnen nog niet gevalideerd zijn.' : 'De actuele metingen zijn beschikbaar, maar de voorspelling tijdelijk niet.';
   const html = `<div class="hero">
-    <div class="hero-kicker">MIJN LOCATIE</div>
+    <div class="hero-kicker">${canonicalLocation().source === 'default' ? 'STANDAARDLOCATIE' : 'MIJN LOCATIE'}</div>
     <div class="locname">${esc(locationDisplayName('Locatie bepalen...'))}</div>
     <div class="bignum display">${temp == null ? '—' : esc(fmtTemp(temp))}</div>
     <div class="cond">${esc(condition)}</div>
@@ -4448,7 +4452,7 @@ function rainNowcastCard(){
       </div>
       ${slots.length ? `<div class="rain-explorer" data-rain-intensity-chart style="--rain-tip-x:${(rainPeakIndex/(rainTenMinutePoints.length-1)*100).toFixed(1)}%">
         <div class="rain-explorer-plot">
-          <div class="rain-explorer-scale" aria-hidden="true"><span>ZWAAR</span><span>MATIG</span><span>LICHT</span><span>ZEER<br>LICHT</span></div>
+          <div class="rain-explorer-scale" aria-hidden="true"><span>ZWAAR</span><span>MATIG</span><span>LICHT</span><span>ZEER LICHT</span></div>
           <div class="rain-explorer-stage">
             <div class="rain-explorer-tooltip" aria-live="polite">
               <span class="rain-tip-time">${esc(rainPeakPoint.time)}</span>
@@ -9639,12 +9643,13 @@ async function refreshCanonicalLocationLanguage(){
   if(!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lon))) return;
   // Een taalwissel mag nooit een oude plaatsnaam uit een andere locatie hergebruiken.
   const resolved = await reverseGeocode(loc.lat, loc.lon, {fallbackToStored:false});
+  if(canonicalLocation().version !== loc.version || canonicalLocation().source !== loc.source) return;
   const name = cleanLocationName(resolved?.name, '');
   if(!name || name === 'Huidige locatie') return;
   commitCanonicalLocation({
     lat:loc.lat, lon:loc.lon, name,
     admin:resolved?.admin || loc.admin || '', country:resolved?.country || loc.country || ''
-  }, state.locationStatus, {persist:true, source:'language-refresh'});
+  }, loc.status, {persist:loc.source !== 'default', source:loc.source, reason:'language-refresh'});
   rememberResolvedLocation(state.loc.name, state.loc.admin, state.loc.country, state.loc.lat, state.loc.lon);
   try{ rerenderForLanguageChange(); }catch(e){}
   try{ if(state.map) placeMarker(state.loc.lat,state.loc.lon,state.loc.name); }catch(e){}
@@ -12366,8 +12371,10 @@ $('#chipScheme').addEventListener('click', ()=>{
 /* ----- tijdsduur: live animatie, 6/12/24 uur = uurlijkse neerslagprognose ----- */
 $$('#durationRow button').forEach(btn=>{
   btn.addEventListener('click', ()=>{
-    $$('#durationRow button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
+    $$('#durationRow button').forEach(button=>{
+      button.classList.toggle('active', button === btn);
+      button.setAttribute('aria-pressed', String(button === btn));
+    });
     state.radar.duration = +btn.dataset.dur;
     if(state.radar.duration === 1){
       $('#liveRadarPanel').classList.remove('hide');
@@ -13294,34 +13301,10 @@ async function init(){
   await safeInitStep('TV koppeling starten', initTvPairing);
   await safeInitStep('Instellingenknoppen herstellen', ()=>refreshSettingsSegments());
 
-  await safeInitStep('Locatie ophalen', async ()=>{
-    if(state.cast.receiver || state.tvPairing.receiver) return;
-    updateCanonicalLocationStatus('detecting', {persist:false, source:'startup'});
-    // Ook bij de allereerste start eerst de echte GPS-locatie proberen.
-    // De onboarding blijft daarna zichtbaar, maar het weer mag nooit stilletjes
-    // voor Oostende geladen worden wanneer de gebruiker elders is.
-    const firstRun = isFirstRunOnboarding();
-    const p = await getBrowserLocation({fresh:true});
-    if(p){
-      const g = await resolveGpsLocation(p.lat, p.lon);
-      commitCanonicalLocation({
-        lat:p.lat,
-        lon:p.lon,
-        name:cleanLocationName(g?.name,'Huidige locatie'),
-        admin:g?.admin || '',
-        country:g?.country || '',
-        accuracy:p.accuracy
-      }, 'gps', {persist:true, source:'startup-gps'});
-      rememberResolvedLocation(state.loc.name, state.loc.admin, state.loc.country, p.lat, p.lon);
-    }else{
-      // Geen GPS-toegang: behoud de tijdelijke fallback alleen om de app
-      // technisch te kunnen laden. De UI toont "Plaats kiezen" en de fallback
-      // wordt niet als gebruikerslocatie opgeslagen.
-      updateCanonicalLocationStatus(firstRun ? 'onboarding' : 'denied', {persist:false, source:firstRun ? 'onboarding-no-gps' : 'startup-denied'});
-    }
-  });
+  // Toon direct de bewaarde plaats of de herkenbare standaardplaats. Een
+  // bezoeker geeft locatietoegang zelf via de knop naast het zoekveld.
   await loadWeather();
-  if(state.locationStatus === 'gps') startLiveLocationTracking();
+  safeInitStep('Eerder gekozen gps volgen', resumePreviouslyEnabledLocation);
   castStartup.then(()=>safeInitStep('Cast locatie synchroniseren', notifyCastLocationChanged));
   await safeInitStep('TV koppeling synchroniseren', notifyTvPairingLocationChanged);
   safeInitStep('Eigen weermeldingen laden', laadWeerMeldingen);
@@ -13474,11 +13457,12 @@ document.getElementById('profileDoneBtn')?.addEventListener('click', ()=>{
 /* =========================================================================
    FIRST RUN ONBOARDING
    ========================================================================= */
-function initFirstRunOnboarding(force=false){
+function openOptionalOnboarding(){
   const shell = document.getElementById('firstRunOnboarding');
-  if(!shell || (!force && !isFirstRunOnboarding())) return;
+  if(!shell || !shell.classList.contains('hidden')) return;
   const pages = [...shell.querySelectorAll('[data-onboarding-page]')];
   const dots = [...shell.querySelectorAll('.onboarding-dots i')];
+  pages.forEach(page=>page.classList.remove('active','leaving'));
   let current = 0;
   let locationConfirmed = false;
   let pushConfirmed = false;
@@ -13520,7 +13504,7 @@ function initFirstRunOnboarding(force=false){
     shell.classList.toggle('onboarding-first-page', current===0);
   };
   const finish = ()=>{
-    completeFirstRunOnboarding();
+    window.removeEventListener('wheaterflow:onboarding-profile-created', onProfileCreated);
     shell.style.transition='opacity .35s ease, transform .35s ease';
     shell.style.opacity='0';
     shell.style.transform='scale(1.015)';
@@ -13657,12 +13641,10 @@ function initFirstRunOnboarding(force=false){
   window.addEventListener('wheaterflow:onboarding-profile-created', onProfileCreated);
   show(0);
 }
-window.addEventListener('DOMContentLoaded',()=>window.setTimeout(()=>initFirstRunOnboarding(false),80));
 
 document.getElementById('replayOnboardingBtn')?.addEventListener('click',()=>{
-  try{ localStorage.removeItem(ONBOARDING_STORAGE_KEY); }catch(e){}
-  try{ closeSheet(); }catch(e){}
-  window.setTimeout(()=>window.location.reload(),120);
+  closeSheet();
+  openOptionalOnboarding();
 });
 
 // Apple-style Liquid Glass specular highlight for the search field.

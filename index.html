@@ -324,8 +324,11 @@
 <button class="chip" id="radarQuickWind" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h12a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h5a3 3 0 1 1-3 3"/></svg><span>Wind</span></button>
 <button class="chip" id="radarLayersToggle" type="button" aria-expanded="false" aria-controls="radarExtraLayers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9l10-6Zm-10 10 10 6 10-6M2 17l10 6 10-6"/></svg><span>Lagen</span></button>
 </div>
-<div class="chip-row radar-duration-row" id="durationRow">
-<button class="chip active" data-dur="1" type="button">Radar +2u</button><button class="chip" data-dur="6" type="button">6u</button><button class="chip" data-dur="12" type="button">12u</button><button class="chip" data-dur="24" type="button">24u</button>
+<div class="chip-row radar-duration-row" id="durationRow" role="group" aria-label="Radar of neerslag per uur">
+<button class="chip active" data-dur="1" type="button" aria-pressed="true">Buienradar · tot 2 uur</button>
+<button class="chip" data-dur="6" type="button" aria-pressed="false">Per uur · 6u</button>
+<button class="chip" data-dur="12" type="button" aria-pressed="false">Per uur · 12u</button>
+<button class="chip" data-dur="24" type="button" aria-pressed="false">Per uur · 24u</button>
 </div>
 <div id="radarExtraLayers" class="radar-extra-layers" hidden>
 <button class="chip" id="radarQuickTemp" type="button">Temperatuur</button>
@@ -1626,13 +1629,13 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
 <!-- Wheaterflow scripts -->
-<script src="i18n.js?v=20260911-community-showpicker-v10"></script>
+<script src="i18n.js?v=20261202-visitor-ui"></script>
 <script src="location-engine.js?v=20260911-location-i18n-v2"></script>
 <script src="castService.js?v=20260820-tv-route-1"></script>
 <script src="tvPairingService.js?v=20260820-tv-route-1"></script>
 <script src="weather-charts.js?v=20261021-uv-hourly-v2"></script>
 <script src="performance.js?v=20261022-performance-v1"></script>
-<script src="script.js?v=20261130-wf4-dwd"></script>
+<script src="script.js?v=20261202-visitor-ui"></script>
 <script src="radar-design.js?v=20261019-radar-glass-v1"></script>
 </body>
 </html>
