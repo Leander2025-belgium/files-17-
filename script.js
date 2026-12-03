@@ -213,6 +213,10 @@ function cleanLocationName(name, fallback='Huidige locatie'){
   return value;
 }
 
+function homeLocationKicker(){
+  return canonicalLocation().source === 'default' ? 'STANDAARDLOCATIE' : 'MIJN LOCATIE';
+}
+
 function locationDisplayName(fallback='Huidige locatie'){
   if(state.locationStatus === 'detecting') return tr('Locatie bepalen...');
   if(state.locationStatus === 'denied') return tr('Plaats kiezen');
@@ -3176,7 +3180,7 @@ async function renderWeatherWithoutForecast(forecastError){
   const condition = data.condition?.id && data.condition.id !== 'unavailable' ? data.condition.label : 'Actuele stationsmetingen';
   const note = isStation ? 'De waarden zijn afkomstig van nabijgelegen stations en kunnen afwijken van jouw exacte locatie. KMI-metingen kunnen nog niet gevalideerd zijn.' : 'De actuele metingen zijn beschikbaar, maar de voorspelling tijdelijk niet.';
   const html = `<div class="hero">
-    <div class="hero-kicker">${canonicalLocation().source === 'default' ? 'STANDAARDLOCATIE' : 'MIJN LOCATIE'}</div>
+    <div class="hero-kicker">${homeLocationKicker()}</div>
     <div class="locname">${esc(locationDisplayName('Locatie bepalen...'))}</div>
     <div class="bignum display">${temp == null ? '—' : esc(fmtTemp(temp))}</div>
     <div class="cond">${esc(condition)}</div>
@@ -4984,7 +4988,7 @@ function renderHome(){
 
   let html = '';
   html += `<div class="hero">
-    <div class="hero-kicker">MIJN LOCATIE</div>
+    <div class="hero-kicker">${homeLocationKicker()}</div>
     <div class="locname">${esc(locationDisplayName('Locatie bepalen...'))}</div>
     <div class="bignum display">${fmtTemp(cur.temperature_2m)}</div>
     <div class="cond">${esc(currentConditionLabel)}</div>

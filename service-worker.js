@@ -1,4 +1,4 @@
-const CACHE_VERSION = "wheaterflow-v20261202-visitor-ui";
+const CACHE_VERSION = "wheaterflow-v20261203-visitor-ui";
 const APP_CACHE = `${CACHE_VERSION}-app`;
 const STATIC_ASSETS = [
   "./",

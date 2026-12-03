@@ -44,3 +44,17 @@ test('background GPS resumes only for a saved GPS choice with access already gra
     assert.equal(calls, expected, status + ' ' + permission);
   }
 });
+
+test('both weather views identify a default city without calling it the visitor’s location', () => {
+  const helper = script.slice(script.indexOf('function homeLocationKicker()'), script.indexOf('function locationDisplayName('));
+  const forecast = script.slice(script.indexOf('function renderHome()'));
+  const observations = script.slice(script.indexOf('async function renderWeatherWithoutForecast('), script.indexOf('function renderHome()'));
+  for (const view of [forecast, observations]) {
+    assert.match(view, /class="hero-kicker">\$\{homeLocationKicker\(\)\}/);
+  }
+  for (const [source, expected] of [['default','STANDAARDLOCATIE'],['manual','MIJN LOCATIE'],['gps','MIJN LOCATIE']]) {
+    assert.equal(runInNewContext(helper + '\nhomeLocationKicker()', {
+      canonicalLocation: () => ({ source })
+    }), expected);
+  }
+});
