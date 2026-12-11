@@ -12,3 +12,4 @@ ios/**/*.xcuserstate
 ios/**/xcuserdata/
 treinsimulator/tools/cache/
 treinsimulator/data/world/corridor/
+st.log
