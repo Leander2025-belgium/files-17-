@@ -1,0 +1,32 @@
+# Bouwt RAILWORLD-EUROPE-<versie>-FULL.zip (volledig, zelfstandig speelbaar) en publiceert hem als GitHub Release.
+# Alleen handmatig te starten: Actions → "RailWorld full ZIP" → Run workflow (kies de branch).
+name: RailWorld full ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versienummer in de bestandsnaam
+        default: '9.0'
+        required: true
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: ZIP bouwen en volledig verifiëren
+        working-directory: treinsimulator
+        run: python3 tools/package_full.py "$RUNNER_TEMP/RAILWORLD-EUROPE-${{ inputs.version }}-FULL.zip" --version "${{ inputs.version }}" | tee "$RUNNER_TEMP/info.json"
+      - name: Release publiceren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ inputs.version }}"; TAG="railworld-$V-full-$(date -u +%Y%m%d-%H%M)"; F="$RUNNER_TEMP/RAILWORLD-EUROPE-$V-FULL.zip"
+          { echo "Volledige, zelfstandig speelbare build van RAILWORLD EUROPE $V (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA})."; echo;
+            echo "Eén bestand: RAILWORLD-EUROPE-$V-FULL.zip. macOS: uitpakken, rechtsklik start-macos.command → Open (zie INSTALL-macOS.md)."; echo;
+            echo '```'; cat "$RUNNER_TEMP/info.json"; echo '```'; } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" "$F" "$F.sha256" --target "$GITHUB_SHA" --prerelease --title "RAILWORLD EUROPE $V — FULL ($(date -u +%Y-%m-%d))" --notes-file "$RUNNER_TEMP/notes.md"
